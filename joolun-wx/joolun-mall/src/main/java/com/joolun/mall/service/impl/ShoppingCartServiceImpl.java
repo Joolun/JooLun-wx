@@ -6,6 +6,7 @@
  */
 package com.joolun.mall.service.impl;
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -149,21 +150,30 @@ public class ShoppingCartServiceImpl extends ServiceImpl<ShoppingCartMapper, Sho
 	 * @param freightTemplatMap 模板ID -> 运费模板
 	 */
 	private void fillPageSkuData(ShoppingCart shoppingCart, Map<String, FreightTemplat> freightTemplatMap) {
+		if (shoppingCart.getGoodsSpu() == null) {
+			return;
+		}
+		// 分页里的 goodsSpu 来自 association 嵌套子查询，MyBatis 的会话级缓存会让同一 SPU 的
+		// 多条购物车记录拿到同一个对象引用。如果直接在这个对象上回填 SKU 的价格、库存，
+		// 后一行的数据会覆盖前面所有行，导致不同规格的购物车价格显示成同一个。
+		// 因此先复制出当前行独立的商品对象，再回填当前 SKU 的展示字段。
+		GoodsSpu goodsSpu = BeanUtil.copyProperties(shoppingCart.getGoodsSpu(), GoodsSpu.class);
+		shoppingCart.setGoodsSpu(goodsSpu);
 		GoodsSku goodsSku = mallGoodsSkuSupport.resolveSku(shoppingCart.getSpuId(), shoppingCart.getSkuId(), false);
-		if (goodsSku == null || shoppingCart.getGoodsSpu() == null) {
+		if (goodsSku == null) {
 			return;
 		}
 		shoppingCart.setGoodsSku(goodsSku);
 		shoppingCart.setAddPrice(goodsSku.getSalesPrice());
 		shoppingCart.setPicUrl(StrUtil.blankToDefault(goodsSku.getPicUrl(), shoppingCart.getPicUrl()));
 		shoppingCart.setSpecInfo(mallGoodsSkuSupport.buildSpecInfo(goodsSku.getId()));
-		shoppingCart.getGoodsSpu().setSalesPrice(goodsSku.getSalesPrice());
-		shoppingCart.getGoodsSpu().setMarketPrice(goodsSku.getMarketPrice());
-		shoppingCart.getGoodsSpu().setCostPrice(goodsSku.getCostPrice());
-		shoppingCart.getGoodsSpu().setStock(goodsSku.getStock());
-		String templateId = shoppingCart.getGoodsSpu().getFreightTemplateId();
+		goodsSpu.setSalesPrice(goodsSku.getSalesPrice());
+		goodsSpu.setMarketPrice(goodsSku.getMarketPrice());
+		goodsSpu.setCostPrice(goodsSku.getCostPrice());
+		goodsSpu.setStock(goodsSku.getStock());
+		String templateId = goodsSpu.getFreightTemplateId();
 		if (StrUtil.isNotBlank(templateId)) {
-			shoppingCart.getGoodsSpu().setFreightTemplat(freightTemplatMap.get(templateId));
+			goodsSpu.setFreightTemplat(freightTemplatMap.get(templateId));
 		}
 	}
 
