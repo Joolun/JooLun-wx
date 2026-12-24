@@ -53,11 +53,6 @@
             <groupId>com.github.binarywang</groupId>
             <artifactId>weixin-java-common</artifactId>
         </dependency>
-        <!--weixin-java-admin-->
-        <dependency>
-            <groupId>com.github.binarywang</groupId>
-            <artifactId>weixin-java-mp</artifactId>
-        </dependency>
         <!--weixin-java-miniapp-->
         <dependency>
             <groupId>com.github.binarywang</groupId>
@@ -67,11 +62,6 @@
         <dependency>
             <groupId>com.github.binarywang</groupId>
             <artifactId>weixin-java-pay</artifactId>
-        </dependency>
-        <!--TTL-->
-        <dependency>
-            <groupId>com.alibaba</groupId>
-            <artifactId>transmittable-thread-local</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

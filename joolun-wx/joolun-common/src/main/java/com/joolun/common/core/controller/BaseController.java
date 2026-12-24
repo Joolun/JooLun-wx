@@ -215,7 +215,7 @@ public class BaseController
             String url = ServletUtils.getRequest().getRequestURI();
 
             // 需要放开的url
-            if (StringUtils.isNotEmpty(url) && (url.contains("/demo") || url.contains("/tool/gen")))
+            if (StringUtils.isNotEmpty(url) && (url.contains("/demo")))
             {
                 return;
             }

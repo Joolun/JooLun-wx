@@ -155,14 +155,20 @@
    - 用户下单未支付时，后台可把订单应付金额调整为任意大于 0 的金额，用户按新金额支付。
    - 改价差额按订单项金额占比分摊回明细，保证订单项实付之和等于订单实付，退款金额不失真。
    - 订单记录累计改价金额、最近一次改价说明与时间，并写入订单日志和会员服务日志。
+   - 文档：https://wiki.joolun.com/doc-wiki#/page/show?pageId=152
 
-二、技术升级
+二、问题修复
+
+1. 修复后台编辑商品时 SKU 重量、体积未提交，导致按重量或按体积计费的运费模板取不到计费参数、保存提示成功但数据未更新的问题。
+2. 修复同一商品不同规格（SKU）加入购物车后价格显示相同的问题，购物车与结算页现在分别使用各自 SKU 的销售价和库存。
+
+三、技术升级
 
 1. Spring Boot 升级至 4.1.2，MyBatis-Plus 升级至 3.5.18.1，继续使用 Java 21 和 Spring Boot 4 适配组件。
 2. 基础依赖同步升级：PageHelper 4.1.1、SpringDoc 3.2.0、Hutool 5.8.48、Fastjson2 2.0.66、Commons IO 2.22.0、OSHI 7.7.3、Apache POI 5.5.1、MySQL Connector/J 9.7.0、WxJava 4.8.6.B。
 3. 构建工具链支持 JDK 25：显式声明 Lombok 注解处理器路径，解决 JDK 23 起 javac 默认不执行 classpath 注解处理器、导致编译报大量“找不到符号: log”的问题。源码与产物仍为 Java 21 基线，部署镜像保持 eclipse-temurin-21。
 
-三、升级说明
+四、升级说明
 
 1. 从 3.9.2 升级时，请执行 joolun-wx/sql/3.9.2升级3.9.3 目录中的脚本：
    - 01_mall_freight_templat.sql
